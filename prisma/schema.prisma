@@ -1,0 +1,36 @@
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Inventory {
+  id           Int      @id @default(autoincrement())
+  sku          String   @unique
+  product_name String
+  quantity     Int      @default(0)
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  @@map("inventory")
+}
+
+model SyncLog {
+  id           Int      @id @default(autoincrement())
+  sku          String
+  eventType    String   @default("inventory.updated")
+  status       String
+  attempt      Int      @default(1)
+  maxAttempts  Int      @default(3)
+  payload      String
+  signature    String
+  responseCode Int?
+  error        String?
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  @@index([status])
+  @@index([createdAt])
+  @@map("sync_logs")
+}
